@@ -12,7 +12,8 @@ def test_parse_node_version():
 def test_engine_path_points_at_engine_cache_or_legacy(monkeypatch, tmp_path):
     monkeypatch.setenv("FSCSS_ENGINE_HOME", str(tmp_path / "cache"))
     assert environment.engine_path().name == "fscss.js"
-    assert "node_modules" in environment.engine_path().parts or "_vendor" in environment.engine_path().parts
+    path_parts = environment.engine_path().parts
+    assert "node_modules" in path_parts or "_vendor" in path_parts
 
 
 def test_detect_package_managers_orders_by_preference(monkeypatch):
