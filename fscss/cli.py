@@ -118,9 +118,13 @@ def _build_parser() -> argparse.ArgumentParser:
     engine_status_p = engine_sub.add_parser("status", help="Show the installed compiler")
     engine_status_p.add_argument("--json", action="store_true", help="Machine-readable output")
     engine_install_p = engine_sub.add_parser("install", help="Install the pinned compiler release")
-    engine_install_p.add_argument("--version", default=DEFAULT_ENGINE_VERSION, help="npm release (default: 1.2.7)")
+    engine_install_p.add_argument(
+        "--version", default=DEFAULT_ENGINE_VERSION, help="npm release (default: 1.2.7)"
+    )
     engine_update_p = engine_sub.add_parser("update", help="Manually update the compiler")
-    engine_update_p.add_argument("--version", default="latest", help="npm release or latest (default: latest)")
+    engine_update_p.add_argument(
+        "--version", default="latest", help="npm release or latest (default: latest)"
+    )
 
     return parser
 
@@ -338,7 +342,8 @@ def _cmd_init(args) -> int:
             managers = [args.pm]
         if not managers:
             print(
-                "Error: no supported package manager found. Install Node.js 20+ from https://nodejs.org/.",
+                "Error: no supported package manager found. Install Node.js 20+ "
+                "from https://nodejs.org/.",
                 file=sys.stderr,
             )
             return 2
@@ -394,7 +399,13 @@ def _cmd_init(args) -> int:
 
     engine_ok = bool(engine_status()["installed"])
     if args.json:
-        print(json.dumps({"ready": node_ok and engine_ok, "node_ready": node_ok, "engine_ready": engine_ok, "checks": _checks_payload()}))
+        payload = {
+            "ready": node_ok and engine_ok,
+            "node_ready": node_ok,
+            "engine_ready": engine_ok,
+            "checks": _checks_payload(),
+        }
+        print(json.dumps(payload))
     else:
         if node_ok and engine_ok:
             print("\nAll checks passed.")
@@ -525,7 +536,11 @@ def main(argv: list[str] | None = None) -> int:
 
     if getattr(args, "version", False) and not args.command:
         node = find_node()
-        print("fscss {} (xfscss {})".format(__version__, engine_status()["version"] or "not installed"))
+        print(
+            "fscss {} (xfscss {})".format(
+                __version__, engine_status()["version"] or "not installed"
+            )
+        )
         print(f"Node {format_version(node_version(node))} | Python {platform.python_version()}")
         return 0
 
