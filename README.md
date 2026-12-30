@@ -20,9 +20,9 @@ style.fscss
     ▼
 Python API / CLI  (this package)
     │
-    │  node fscss/_vendor/xfscss/bin/fscss.js …
+    │  node <user-cache>/node_modules/fscss/bin/fscss.js …
     ▼
-xfscss (Node)  ──►  style.css
+fscss (Node, installed from npm)  ──►  style.css
 ```
 
 | | |
