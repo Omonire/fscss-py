@@ -242,7 +242,7 @@ Worth knowing before filing a bug:
 - **Imports** resolve relative to the input file (or `input_dir` / cwd for strings).
 - **Process model:** one Node process per call — no shared engine state across threads. `watch_dir` serializes compiles on its thread.
 - **`@define` bodies with braces** should use backticks / the documented quoting form.
-- **Upstream engine issues** (report to [Figsh/xfscss](https://github.com/Figsh/xfscss)): e.g. some array mutation forms, `$/var || fallback` in 1.2.6. Wrapper-only bugs: [Omonire/fscss-py/issues](https://github.com/Omonire/fscss-py/issues).
+- **Upstream engine issues** (report to [Figsh/xfscss](https://github.com/Figsh/xfscss)): e.g. syntax or compiler behaviour that differs from the documented language. Wrapper-only bugs: [Omonire/fscss-py/issues](https://github.com/Omonire/fscss-py/issues).
 
 ---
 
@@ -301,7 +301,7 @@ fscss --version
 ## License
 
 MIT — see [LICENSE](LICENSE).  
-Vendored compiler: MIT © Figsh — see `fscss/_vendor/xfscss/LICENSE`.
+Upstream compiler: MIT © Figsh, distributed as the `fscss` npm package.
 
 ---
 
