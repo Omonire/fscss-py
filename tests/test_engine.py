@@ -3,7 +3,9 @@ from fscss import engine
 
 def test_engine_bin_uses_user_cache(monkeypatch, tmp_path):
     monkeypatch.setenv("FSCSS_ENGINE_HOME", str(tmp_path / "cache"))
-    assert engine.engine_bin() == tmp_path / "cache" / "node_modules" / "fscss" / "bin" / "fscss.js"
+    assert engine.engine_bin() == (
+        tmp_path / "cache" / "node_modules" / "fscss" / "bin" / "fscss.js"
+    )
 
 
 def test_resolve_managed_engine(monkeypatch, tmp_path):
@@ -16,6 +18,7 @@ def test_resolve_managed_engine(monkeypatch, tmp_path):
 
 def test_resolve_missing_engine_has_install_hint(monkeypatch, tmp_path):
     monkeypatch.setenv("FSCSS_ENGINE_HOME", str(tmp_path / "cache"))
+    monkeypatch.setattr(engine, "legacy_engine_bin", lambda: tmp_path / "missing" / "fscss.js")
     try:
         engine.resolve_engine_bin()
     except engine.EngineError as exc:
