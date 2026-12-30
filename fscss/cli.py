@@ -11,9 +11,9 @@ from pathlib import Path
 
 from . import __version__
 from .core import compile_file
+from .engine import DEFAULT_ENGINE_VERSION, EngineError, engine_status, install_engine
 from .environment import check_all, engine_path, find_node, format_version, node_version
 from .node_install import detect_package_managers, install_command, run_install
-from .engine import DEFAULT_ENGINE_VERSION, EngineError, engine_status, install_engine
 
 __all__ = ["main"]
 
