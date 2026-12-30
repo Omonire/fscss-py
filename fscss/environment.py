@@ -179,7 +179,10 @@ def check_all() -> list[Check]:
         Check(
             "FSCSS engine",
             "ok" if engine_ok else "fail",
-            "{} ({})".format(engine_info["version"] or "not installed", engine_info["source"] or "npm package"),
+            "{} ({})".format(
+                engine_info["version"] or "not installed",
+                engine_info["source"] or "npm package",
+            ),
             "Run fscss engine install to install the official npm compiler.",
         )
     )
