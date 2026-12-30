@@ -293,6 +293,7 @@ def _cmd_engine(args) -> int:
     print(f"FSCSS engine {action}: {version}")
     return 0
 
+
 def _cmd_version(args) -> int:
     node = find_node()
     payload = {
@@ -304,7 +305,7 @@ def _cmd_version(args) -> int:
     if args.json:
         print(json.dumps(payload))
     else:
-        print(f"fscss {payload['fscss']} (xfscss {payload['xfscss']})")
+        print("fscss {} (xfscss {})".format(payload["fscss"], payload["xfscss"] or "not installed"))
         print(f"Node {payload['node']} | Python {payload['python']}")
     return 0
 
