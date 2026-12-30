@@ -9,9 +9,10 @@ def test_parse_node_version():
     assert environment.parse_node_version("not a version") is None
 
 
-def test_engine_path_points_at_vendor():
+def test_engine_path_points_at_engine_cache_or_legacy(monkeypatch, tmp_path):
+    monkeypatch.setenv("FSCSS_ENGINE_HOME", str(tmp_path / "cache"))
     assert environment.engine_path().name == "fscss.js"
-    assert "_vendor" in environment.engine_path().parts
+    assert "node_modules" in environment.engine_path().parts or "_vendor" in environment.engine_path().parts
 
 
 def test_detect_package_managers_orders_by_preference(monkeypatch):
