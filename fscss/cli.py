@@ -11,6 +11,7 @@ from pathlib import Path
 
 from . import __version__
 from .core import compile_file
+from .engine import DEFAULT_ENGINE_VERSION, EngineError, engine_status, install_engine
 from .environment import check_all, engine_path, find_node, format_version, node_version
 from .node_install import detect_package_managers, install_command, run_install
 
@@ -27,6 +28,7 @@ COMMANDS = {
     "completion",
     "report",
     "version",
+    "engine",
 }
 
 GLOBAL_FLAGS = {"-h", "--help", "--version", "-v", "--verbose", "-q", "--quiet", "--no-color"}
@@ -110,6 +112,19 @@ def _build_parser() -> argparse.ArgumentParser:
 
     ver_p = sub.add_parser("version", help="Print version info")
     ver_p.add_argument("--json", action="store_true", help="Machine-readable output")
+
+    engine_p = sub.add_parser("engine", help="Manage the official npm compiler")
+    engine_sub = engine_p.add_subparsers(dest="engine_command")
+    engine_status_p = engine_sub.add_parser("status", help="Show the installed compiler")
+    engine_status_p.add_argument("--json", action="store_true", help="Machine-readable output")
+    engine_install_p = engine_sub.add_parser("install", help="Install the pinned compiler release")
+    engine_install_p.add_argument(
+        "--version", default=DEFAULT_ENGINE_VERSION, help="npm release (default: 1.2.7)"
+    )
+    engine_update_p = engine_sub.add_parser("update", help="Manually update the compiler")
+    engine_update_p.add_argument(
+        "--version", default="latest", help="npm release or latest (default: latest)"
+    )
 
     return parser
 
@@ -255,18 +270,46 @@ def _cmd_env(args) -> int:
     return 0
 
 
+def _cmd_engine(args) -> int:
+    if not args.engine_command:
+        print("Use: fscss engine status | install | update")
+        return 1
+    if args.engine_command == "status":
+        payload = engine_status()
+        if args.json:
+            print(json.dumps(payload))
+        else:
+            state = "installed" if payload["installed"] else "missing"
+            print(f"FSCSS engine: {state}")
+            print("Version: {}".format(payload["version"] or "not installed"))
+            print("Source: {}".format(payload["source"] or "npm"))
+            print("Path: {}".format(payload["path"]))
+            print("npm: {}".format(payload["npm"] or "not found"))
+            if not payload["installed"]:
+                print("Run fscss engine install to install the compiler.")
+        return 0 if payload["installed"] else 1
+    try:
+        version = install_engine(args.version)
+    except EngineError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 2
+    action = "updated" if args.engine_command == "update" else "installed"
+    print(f"FSCSS engine {action}: {version}")
+    return 0
+
+
 def _cmd_version(args) -> int:
     node = find_node()
     payload = {
         "fscss": __version__,
-        "xfscss": "1.2.6",
+        "xfscss": engine_status()["version"],
         "node": format_version(node_version(node)),
         "python": platform.python_version(),
     }
     if args.json:
         print(json.dumps(payload))
     else:
-        print(f"fscss {payload['fscss']} (xfscss {payload['xfscss']})")
+        print("fscss {} (xfscss {})".format(payload["fscss"], payload["xfscss"] or "not installed"))
         print(f"Node {payload['node']} | Python {payload['python']}")
     return 0
 
@@ -299,7 +342,8 @@ def _cmd_init(args) -> int:
             managers = [args.pm]
         if not managers:
             print(
-                "Error: no supported package manager found. Install Node.js 20+ from https://nodejs.org/.",
+                "Error: no supported package manager found. Install Node.js 20+ "
+                "from https://nodejs.org/.",
                 file=sys.stderr,
             )
             return 2
@@ -353,11 +397,23 @@ def _cmd_init(args) -> int:
             )
             print("Wrote style.fscss")
 
+    engine_ok = bool(engine_status()["installed"])
     if args.json:
-        print(json.dumps({"ready": node_ok, "checks": _checks_payload()}))
+        payload = {
+            "ready": node_ok and engine_ok,
+            "node_ready": node_ok,
+            "engine_ready": engine_ok,
+            "checks": _checks_payload(),
+        }
+        print(json.dumps(payload))
     else:
-        print("\nAll checks passed." if node_ok else "\nSetup incomplete.")
-    return 0 if node_ok else 2
+        if node_ok and engine_ok:
+            print("\nAll checks passed.")
+        elif node_ok:
+            print("\nNode.js is ready. Run fscss engine install to install the compiler.")
+        else:
+            print("\nSetup incomplete.")
+    return 0 if node_ok and engine_ok else 2
 
 
 def _cmd_build(args) -> int:
@@ -449,7 +505,7 @@ def _cmd_report(args) -> int:
     checks = _checks_payload()
     payload = {
         "fscss": __version__,
-        "xfscss": "1.2.6",
+        "xfscss": engine_status()["version"],
         "python": platform.python_version(),
         "os": f"{platform.system()} {platform.release()} ({platform.machine()})",
         "node": node,
@@ -480,13 +536,19 @@ def main(argv: list[str] | None = None) -> int:
 
     if getattr(args, "version", False) and not args.command:
         node = find_node()
-        print(f"fscss {__version__} (xfscss 1.2.6)")
+        print(
+            "fscss {} (xfscss {})".format(
+                __version__, engine_status()["version"] or "not installed"
+            )
+        )
         print(f"Node {format_version(node_version(node))} | Python {platform.python_version()}")
         return 0
 
     command = args.command
     if command == "version":
         return _cmd_version(args)
+    if command == "engine":
+        return _cmd_engine(args)
     if command == "env":
         return _cmd_env(args)
     if command == "doctor":

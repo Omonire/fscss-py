@@ -5,6 +5,8 @@ import tempfile
 from pathlib import Path
 from typing import Optional, Union
 
+from .engine import resolve_engine_bin
+
 __all__ = ["compile_string", "compile_file", "compile"]
 
 _node_cache: Optional[str] = None
@@ -47,10 +49,8 @@ def _find_node() -> Optional[str]:
 
 
 def _get_vendor_fscss_bin() -> Path:
-    """Path to vendored FSCSS bin script."""
-    here = Path(__file__).parent
-    bin_path = here / "_vendor" / "xfscss" / "bin" / "fscss.js"
-    return bin_path
+    """Resolve the installed compiler (legacy name retained for compatibility)."""
+    return resolve_engine_bin()
 
 
 def compile_file(
@@ -76,7 +76,7 @@ def compile_file(
 
     bin_path = _get_vendor_fscss_bin()
     if not bin_path.exists():
-        raise RuntimeError(f"Vendored FSCSS compiler not found: {bin_path}")
+        raise RuntimeError(f"FSCSS compiler not found: {bin_path}. Run fscss engine install.")
 
     workdir = cwd or input_path.parent
 

@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "fscss"
 version = "0.2.0"
-description = "Python wrapper for FSCSS (Figured Shorthand CSS) using the vendored Node compiler"
+description = "Python wrapper for FSCSS using the official npm compiler"
 readme = "README.md"
 requires-python = ">=3.7"
 authors = [{ name = "Omonire" }]
@@ -49,13 +49,3 @@ select = ["E", "F", "W", "I", "UP"]
 [tool.mypy]
 ignore_missing_imports = true
 
-[tool.setuptools.package-data]
-fscss = [
-    "_vendor/xfscss/*.js",
-    "_vendor/xfscss/*.json",
-    "_vendor/xfscss/*.md",
-    "_vendor/xfscss/LICENSE",
-    "_vendor/xfscss/bin/*.js",
-    "_vendor/xfscss/lib/*.js",
-    "_vendor/xfscss/lib/functions/*.js",
-]

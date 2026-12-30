@@ -6,7 +6,7 @@
 
 **Python interface to [FSCSS](https://fscss.devtem.org/)** (Figured Shorthand CSS).
 
-Compile `.fscss` → plain CSS from scripts, Flask/Django, or the CLI — without writing JavaScript. This package **vendors** the official Node compiler (`xfscss`) and runs it for you; it does not reimplement the language in Python.
+Compile `.fscss` → plain CSS from scripts, Flask/Django, or the CLI — without writing JavaScript. This package manages the official `fscss` compiler from npm; it does not reimplement the language in Python.
 
 Hub guide: [hub.devtem.org/python-compiler](https://hub.devtem.org/python-compiler)
 
@@ -20,24 +20,24 @@ style.fscss
     ▼
 Python API / CLI  (this package)
     │
-    │  node fscss/_vendor/xfscss/bin/fscss.js …
+    │  node <user-cache>/node_modules/fscss/bin/fscss.js …
     ▼
-xfscss (Node)  ──►  style.css
+fscss (Node, installed from npm)  ──►  style.css
 ```
 
 | | |
 |---|---|
-| **Language** | Same as upstream FSCSS (currently **1.2.6**). New engine releases are re-vendored here. |
+| **Language** | Same as upstream FSCSS (initial managed release **1.2.7**). Update it explicitly with `fscss engine update`. |
 | **Runtime** | **Node.js 20+** must be on `PATH` (`node` or `nodejs`). Not bundled. |
 | **Cost** | One Node process per compile — ideal for build steps, not a hot-reload daemon. |
-| **Network** | Only for remote `@import` (URLs / registry names). Local files compile offline. |
+| **Network** | Engine downloads happen only during explicit `fscss engine install` / `update`; remote `@import` may also use the network. Local compilation does not auto-update. |
 
 ---
 
 ## Requirements
 
 - **Python** 3.7+ (tested 3.8–3.12)
-- **Node.js** 20+ (global `fetch`, `Array.prototype.toReversed()`)
+- **Node.js** 20+ and npm (npm is normally included with Node.js)
 
 ```bash
 node --version   # should be v20 or newer
@@ -49,6 +49,7 @@ node --version   # should be v20 or newer
 
 ```bash
 pip install fscss
+fscss engine install  # install the pinned official compiler (1.2.7)
 ```
 
 From source:
@@ -57,6 +58,7 @@ From source:
 git clone https://github.com/Omonire/fscss-py
 cd fscss-py
 pip install -e ".[dev]"
+fscss engine install
 ```
 
 ---
@@ -105,8 +107,14 @@ fscss style.fscss style.css
 ## CLI
 
 ```bash
-# Set up this machine/project (checks Python/OS/Node, offers to install Node)
+# Check this machine/project (Node.js and compiler readiness)
 fscss init
+
+# Manage the official npm compiler (network access only on these commands)
+fscss engine status
+fscss engine install                 # installs 1.2.7
+fscss engine update                  # explicitly updates to the npm latest tag
+fscss engine update --version 1.2.7  # install a specific release
 
 # Compile
 fscss input.fscss [output.css]        # shorthand for `fscss compile`
@@ -130,8 +138,10 @@ fscss --version
 
 `fscss init` detects `winget`/`choco`/`scoop`/`brew`/`apt`/`dnf`/`pacman`/
 `zypper`/`apk`, prints the install command, and asks `[Y/n]` before installing
-Node.js 20+. Use `--yes` in non-interactive shells, `FSCSS_NO_DOWNLOAD=1` to
-forbid installation, and `FSCSS_NODE` to point at a specific Node binary.
+Node.js 20+. The compiler itself is installed separately with `fscss engine install`.
+Engine updates are always manual. Use `FSCSS_NO_DOWNLOAD=1` to forbid Node installation,
+`FSCSS_NODE` to select a Node binary, `FSCSS_NPM` to select npm, or
+`FSCSS_ENGINE_HOME` to change the engine cache directory.
 
 Stdout/stderr from the compiler is printed. Exit codes: `0` success, `1`
 compile/check failure, `2` environment problem, `130` interrupted.
@@ -233,7 +243,7 @@ Worth knowing before filing a bug:
 - **Imports** resolve relative to the input file (or `input_dir` / cwd for strings).
 - **Process model:** one Node process per call — no shared engine state across threads. `watch_dir` serializes compiles on its thread.
 - **`@define` bodies with braces** should use backticks / the documented quoting form.
-- **Upstream engine issues** (report to [Figsh/xfscss](https://github.com/Figsh/xfscss)): e.g. some array mutation forms, `$/var || fallback` in 1.2.6. Wrapper-only bugs: [Omonire/fscss-py/issues](https://github.com/Omonire/fscss-py/issues).
+- **Upstream engine issues** (report to [Figsh/xfscss](https://github.com/Figsh/xfscss)): e.g. syntax or compiler behaviour that differs from the documented language. Wrapper-only bugs: [Omonire/fscss-py/issues](https://github.com/Omonire/fscss-py/issues).
 
 ---
 
@@ -254,12 +264,12 @@ fscss/
 ├── core.py           # subprocess bridge
 ├── cli.py            # argparse CLI (compile/watch/init/doctor/build/...)
 ├── environment.py    # Python/OS/Node/engine/package-manager checks
+├── engine.py         # npm engine install, version and cache management
 ├── node_install.py   # install Node via the platform package manager
-├── integrations.py   # dir / watch / Flask / Django
-└── _vendor/xfscss/   # pinned upstream (1.2.6)
+└── integrations.py   # dir / watch / Flask / Django
 ```
 
-To bump the engine: replace `_vendor/xfscss`, update version notes, run the suite.
+To change the engine release: run `fscss engine update` (or pass `--version`), verify with `fscss engine status`, then run the test suite. Compilation itself never checks for updates.
 
 ---
 
@@ -292,7 +302,7 @@ fscss --version
 ## License
 
 MIT — see [LICENSE](LICENSE).  
-Vendored compiler: MIT © Figsh — see `fscss/_vendor/xfscss/LICENSE`.
+Upstream compiler: MIT © Figsh, distributed as the `fscss` npm package.
 
 ---
 

@@ -16,6 +16,8 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
+from .engine import engine_status
+
 __all__ = [
     "MIN_NODE",
     "Check",
@@ -51,8 +53,8 @@ class Check:
 
 
 def engine_path() -> Path:
-    """Return the path to the vendored xfscss entry script."""
-    return Path(__file__).parent / "_vendor" / "xfscss" / "bin" / "fscss.js"
+    """Return the active npm-managed engine path, or its legacy fallback."""
+    return Path(str(engine_status()["path"]))
 
 
 def _node_candidates() -> list[Path]:
@@ -170,13 +172,18 @@ def check_all() -> list[Check]:
 
     checks.append(Check("Platform", "ok", f"{platform.system()} {platform.machine()}"))
 
+    engine_info = engine_status()
     engine = engine_path()
+    engine_ok = bool(engine_info["installed"]) and engine.exists()
     checks.append(
         Check(
             "FSCSS engine",
-            "ok" if engine.exists() else "fail",
-            str(engine),
-            "Reinstall the fscss package; the vendored compiler is missing.",
+            "ok" if engine_ok else "fail",
+            "{} ({})".format(
+                engine_info["version"] or "not installed",
+                engine_info["source"] or "npm package",
+            ),
+            "Run fscss engine install to install the official npm compiler.",
         )
     )
 
