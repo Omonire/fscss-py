@@ -58,6 +58,7 @@ From source:
 git clone https://github.com/Omonire/fscss-py
 cd fscss-py
 pip install -e ".[dev]"
+fscss engine install
 ```
 
 ---
