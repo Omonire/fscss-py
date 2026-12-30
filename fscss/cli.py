@@ -494,7 +494,7 @@ def _cmd_report(args) -> int:
     checks = _checks_payload()
     payload = {
         "fscss": __version__,
-        "xfscss": "1.2.6",
+        "xfscss": engine_status()["version"],
         "python": platform.python_version(),
         "os": f"{platform.system()} {platform.release()} ({platform.machine()})",
         "node": node,
