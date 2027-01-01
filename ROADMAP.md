@@ -7,7 +7,7 @@ runtime, no class bloat, and eventually no Node.js requirement.
 This is not a plan to clone Tailwind. It is a plan to win the niche Tailwind
 cannot serve well: Python-first, zero-runtime, semantic CSS.
 
-Current baseline: `0.1.0` on PyPI, vendored `xfscss 1.2.6`, Python API/CLI,
+Current baseline: `0.1.0` on PyPI, vendored `xfscss 1.2.7`, Python API/CLI,
 Flask/Django helpers, CI on Python 3.8–3.12 (Ubuntu + Windows), 36 tests.
 The CLI now includes `init`, `doctor`, `build`, `clean`, `env`, `report`, and
 `completion`; `init` can install Node through the platform package manager.
@@ -63,7 +63,7 @@ assert that output contains a substring.
 - Replace with valid fixtures and assert exact output.
 - Add a parity corpus under `tests/fixtures/` covering: shorthands, `$vars`,
   `@define` (quoted and unquoted bodies), `@import` (selective, wildcard,
-  `as`), `@arr`, `@event`, `num()`, `count()`, `pattern()`.
+  `as`), `@arr`, `@event`, `num()`, `count()`, `pattern()`, `uri()`, `hex()`.
 - Add a regression test for the `$var`-after-one-line-rule bug documented in
   the README.
 
@@ -203,7 +203,6 @@ network access.
   minimal repro.
 - Compatibility matrix: Python × OS × engine.
 - Upstream relationship: track `xfscss` releases, re-vendor, and contribute
-  fixes for engine bugs found here (e.g. `@arr.x!+[…]`, `$/var || fallback`).
 
 ---
 

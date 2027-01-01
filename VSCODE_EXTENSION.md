@@ -82,9 +82,9 @@ Full FSCSS-aware highlighting for:
 - `@define`, `@fun`, `@obj`, `pattern()`
 - `@import`, `@use`, `@match`, `@ext`
 - `@arr`, `@event`, `@random`
-- functions such as `exec()`, `num()`, `rpt()`, `copy()`, `count()`, `inline()`
+- functions such as `exec()`, `num()`, `rpt()`, `copy()`, `count()`, `inline()`, `uri()`, `hex()`, 
 - shorthand helpers such as `%2(...)`
-- variables such as `$color`
+- variables such as `$color` and fallback `||`
 - array methods such as `.randint`, `.list`, `.join`, `.length`, `.reverse`
 
 It works alongside regular CSS, so `.fscss` files containing plain CSS still

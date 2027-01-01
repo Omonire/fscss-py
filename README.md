@@ -27,7 +27,7 @@ xfscss (Node)  ──►  style.css
 
 | | |
 |---|---|
-| **Language** | Same as upstream FSCSS (currently **1.2.6**). New engine releases are re-vendored here. |
+| **Language** | Same as upstream FSCSS (currently **1.2.7**). New engine releases are re-vendored here. |
 | **Runtime** | **Node.js 20+** must be on `PATH` (`node` or `nodejs`). Not bundled. |
 | **Cost** | One Node process per compile — ideal for build steps, not a hot-reload daemon. |
 | **Network** | Only for remote `@import` (URLs / registry names). Local files compile offline. |
@@ -79,7 +79,7 @@ $accent: #8f6bff;
 
 body {
   bg: #0b0a13;
-  color: $accent!;
+  color: $accent || #0f172a;
   ff: sans-serif;
 }
 
@@ -204,7 +204,7 @@ $c: red;
   shadow: 0 8px 24px rgba(0,0,0,.35);
 }
 
-.box { color: $c!; }
+.box { color: $color || $c || red; }
 
 @define center(elem){`
   @use(elem) {
@@ -225,15 +225,16 @@ Browser IDE (no Python): [fscss.devtem.org/ide](https://fscss.devtem.org/ide)
 
 Worth knowing before filing a bug:
 
-- **Not a full CSS AST.** Unrecognized syntax is often passed through; typos can yield invalid CSS instead of a hard error. FSCSS-oriented issues may warn; arbitrary CSS is not fully validated.
+- **Not a full CSS AST.** Unrecognized syntax is often passed through; typos can yield invalid CSS instead of a hard error, editor extentions helps in some of those cases by catching up quickly. FSCSS-oriented issues may warn; arbitrary CSS is not fully validated.
 - **Shorthands need a terminator.** Prefer `bg: red;` (semicolon). Compact forms without `;` may not expand. Short aliases (`px`, `rounded`, …) also accept a closing `}`.
 - **No `c:` color alias** — use `color:`.
-- **`$var` is order-sensitive.** Declare variables before rules; keep braces readable. Declarations after a one-line rule can be dropped; odd line breaks can change `var(--x)` vs inlined values.
+- **`$var` is order-sensitive.** Declare variables before rules; keep braces readable. Declarations after a one-line rule can be dropped; odd line breaks can change `var(--x)` vs inlined css values. 
 - **Warnings are easy to miss.** The compiler often exits `0` with warnings. `compile_file` returns that text; `compile_string` returns CSS only.
 - **Imports** resolve relative to the input file (or `input_dir` / cwd for strings).
 - **Process model:** one Node process per call — no shared engine state across threads. `watch_dir` serializes compiles on its thread.
 - **`@define` bodies with braces** should use backticks / the documented quoting form.
-- **Upstream engine issues** (report to [Figsh/xfscss](https://github.com/Figsh/xfscss)): e.g. some array mutation forms, `$/var || fallback` in 1.2.6. Wrapper-only bugs: [Omonire/fscss-py/issues](https://github.com/Omonire/fscss-py/issues).
+- **Upstream engine issues** (report to [Figsh/xfscss](https://github.com/Figsh/xfscss))
+- .Wrapper-only bugs: [Omonire/fscss-py/issues](https://github.com/Omonire/fscss-py/issues).
 
 ---
 
@@ -256,7 +257,7 @@ fscss/
 ├── environment.py    # Python/OS/Node/engine/package-manager checks
 ├── node_install.py   # install Node via the platform package manager
 ├── integrations.py   # dir / watch / Flask / Django
-└── _vendor/xfscss/   # pinned upstream (1.2.6)
+└── _vendor/xfscss/   # pinned upstream (1.2.7)
 ```
 
 To bump the engine: replace `_vendor/xfscss`, update version notes, run the suite.

@@ -259,7 +259,7 @@ def _cmd_version(args) -> int:
     node = find_node()
     payload = {
         "fscss": __version__,
-        "xfscss": "1.2.6",
+        "xfscss": "1.2.7",
         "node": format_version(node_version(node)),
         "python": platform.python_version(),
     }
@@ -449,7 +449,7 @@ def _cmd_report(args) -> int:
     checks = _checks_payload()
     payload = {
         "fscss": __version__,
-        "xfscss": "1.2.6",
+        "xfscss": "1.2.7",
         "python": platform.python_version(),
         "os": f"{platform.system()} {platform.release()} ({platform.machine()})",
         "node": node,

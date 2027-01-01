@@ -22,7 +22,7 @@ This wrapper only exists because the upstream compiler is stable and well docume
 - Site: [fscss.devtem.org](https://fscss.devtem.org/)
 - GitHub: [Figsh](https://github.com/Figsh) / [Figsh/xfscss](https://github.com/Figsh/xfscss)
 - npm: [npmjs.com/package/fscss](https://www.npmjs.com/package/fscss)
-- Writing: [dev.to/figsh](https://dev.to/figsh)
+- Writing: [dev.to/fscss](https://dev.to/fscss)
 
 ## A short history of FSCSS
 
